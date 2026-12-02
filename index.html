@@ -240,16 +240,18 @@ body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f0
 <div class="tab-content on main" id="tab-home">
   <div id="home-fresh" class="fresh" style="display:none"></div>
   <div class="filter-row">
-    <span style="font-size:12.5px;font-weight:600;color:#475569">📄 종합 보고서</span>
-    <select class="sel" id="report-from-sel"><option value="">시작 월</option></select>
+    <span style="font-size:12.5px;font-weight:600;color:#475569">📄 종합 보고서 · 보고 기간</span>
+    <select class="sel" id="report-from-sel" onchange="updateReportPreview()"><option value="">시작 월</option></select>
     <span style="color:#64748b">~</span>
-    <select class="sel" id="report-to-sel"><option value="">끝 월</option></select>
-    <select class="sel" id="report-basis-sel" aria-label="비교 기준" title="보고서의 비교 대상">
+    <select class="sel" id="report-to-sel" onchange="updateReportPreview()"><option value="">끝 월</option></select>
+    <!-- v3.7.1: 기본값을 전년 동기로 — 관광지 매장이라 직전 기간 비교는 계절성 하락이 매번 경고처럼 보고됨 -->
+    <select class="sel" id="report-basis-sel" aria-label="비교 기준" title="보고서의 비교 대상" onchange="updateReportPreview()">
+      <option value="yoy" selected>비교: 전년 동기</option>
       <option value="prev">비교: 직전 기간</option>
-      <option value="yoy">비교: 전년 동기</option>
     </select>
     <button class="sel" onclick="openMonthlyReport()" style="cursor:pointer;background:#4f46e5;color:#fff;border-color:#4f46e5;font-weight:600">보고서 만들기</button>
-    <span style="font-size:12px;color:#64748b">— 같은 달을 고르면 월별, 다르게 고르면 기간 보고서. 비교는 직전 기간 또는 전년 동기. 인쇄 창에서 'PDF로 저장'</span>
+    <span id="report-preview" style="font-size:12.5px;color:#334155;font-weight:600"></span>
+    <span style="font-size:12px;color:#64748b">— 보고 기간은 보고서에 담을 달입니다(비교할 달이 아님). 한 달만 보려면 시작·끝을 같은 달로. 인쇄 창에서 'PDF로 저장'</span>
   </div>
   <div class="kpi-row" id="home-kpi-row">
     <div class="kpi"><div class="kpi-t">매출</div><div class="kpi-v" id="h-amount">—</div><div class="kpi-c muted" id="h-amount-c"></div><div class="kpi-c muted" id="h-amount-y" title="전년 같은 달과 비교합니다. 명절(설·추석) 위치가 해마다 달라 같은 달끼리도 차이가 날 수 있습니다"></div></div>
@@ -630,7 +632,7 @@ body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f0
       </table>
       <h5>홈 — 데이터 신선도 · 종합 보고서</h5>
       <p>홈 맨 위에 데이터가 어디까지 올라와 있는지 표시됩니다. <b>매월 1~7일</b>에는 업로드 권한자에게 "9월 파일 올릴 기간 · D-4"처럼 남은 날과 빠진 파일(매출·폐기), [데이터 올리기] 버튼이 뜨고, 두 파일이 다 올라오면 "9월 파일 완료"로 바뀝니다. 7일이 지났는데 지난달 파일이 없으면 노란색으로 알려줍니다.</p>
-      <p><b>📄 종합 보고서</b>에서 시작 월과 끝 월을 고르고 [보고서 만들기]를 누릅니다(기본값은 기준 월). <b>같은 달을 고르면 월별 보고서, 다르게 고르면 기간 보고서</b>(예: 2026-01 ~ 2026-05, 기간 합산 + 월별 내역 표)가 됩니다. 비교 기준은 [비교] 칸에서 고릅니다. <b>직전 기간</b>은 바로 앞 같은 길이의 기간(한 달이면 전월, 1~5월이면 전년 8~12월), <b>전년 동기</b>는 1년 전 같은 달들(2026-09 → 2025-09)입니다. 그 기간 매출 파일이 한 달이라도 없으면 비교하지 않습니다. 관광지 매장은 계절 영향이 커서, 추세 판단에는 전년 동기 비교가 더 적합합니다. 다만 명절(설·추석) 위치가 해마다 달라 같은 달끼리도 차이가 날 수 있습니다. 판매 대비 폐기는 매출·폐기 파일이 둘 다 있는 달끼리만 맞춰 계산합니다. [인쇄 / PDF로 저장] → 'PDF로 저장'을 고르면 "A1_종합보고서_2026-01_2026-05" 같은 이름으로 저장됩니다. 문장은 숫자에서 자동으로 만들며 추정은 넣지 않습니다.</p>
+      <p><b>📄 종합 보고서</b>에서 시작 월과 끝 월을 고르고 [보고서 만들기]를 누릅니다(기본값은 기준 월). <b>같은 달을 고르면 월별 보고서, 다르게 고르면 기간 보고서</b>(예: 2026-01 ~ 2026-05, 기간 합산 + 월별 내역 표)가 됩니다. 보고 기간은 보고서에 담을 달이며 비교할 달이 아닙니다(2026년 11월을 작년 11월과 비교하려면 2026-11 ~ 2026-11 + 전년 동기). 버튼 옆에 무엇이 만들어질지 미리 표시됩니다. 비교 기준은 [비교] 칸에서 고르며 기본값은 <b>전년 동기</b>입니다. <b>직전 기간</b>은 바로 앞 같은 길이의 기간(한 달이면 전월, 1~5월이면 전년 8~12월), <b>전년 동기</b>는 1년 전 같은 달들(2026-09 → 2025-09)입니다. 그 기간 매출 파일이 한 달이라도 없으면 비교하지 않습니다. 관광지 매장은 계절 영향이 커서, 추세 판단에는 전년 동기 비교가 더 적합합니다. 다만 명절(설·추석) 위치가 해마다 달라 같은 달끼리도 차이가 날 수 있습니다. 판매 대비 폐기는 매출·폐기 파일이 둘 다 있는 달끼리만 맞춰 계산합니다. [인쇄 / PDF로 저장] → 'PDF로 저장'을 고르면 "A1_종합보고서_2026-01_2026-05" 같은 이름으로 저장됩니다. 문장은 숫자에서 자동으로 만들며 추정은 넣지 않습니다.</p>
       <h5>매출 · 이익 현황</h5>
       <table>
         <tr><th style="width:30%">지표</th><th>의미</th></tr>
@@ -785,7 +787,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ── 버전 표시 ─────────────────────────────────────────────────────
 // 배포할 때마다 이 값을 올립니다. 화면 오른쪽 위와 콘솔에 표시되므로
 // "배포했는데 그대로다" 싶을 때 브라우저가 어떤 코드를 쓰는지 바로 확인할 수 있습니다.
-const APP_VERSION = '2026.10.02-v3.7';
+const APP_VERSION = '2026.12.02-v3.7.1';
 {
   const v = document.getElementById('app-version');
   if (v) v.textContent = 'v' + APP_VERSION;
@@ -1145,7 +1147,7 @@ async function fillReportMonths() {
   const opt = (sel, def) => { const cur = sel.value; sel.innerHTML = months.length ? months.map(m => `<option value="${m}">${m}</option>`).join('') : '<option value="">매출 데이터 없음</option>'; sel.value = months.includes(cur) ? cur : def; };
   const def = months.includes(GM.month) ? GM.month : (months[months.length - 1] || '');
   opt(fs, def); opt(ts, def); // 기본: 기준 월 한 달
-  monthPicker('report-from-sel'); monthPicker('report-to-sel');
+  monthPicker('report-from-sel'); monthPicker('report-to-sel'); updateReportPreview();
 }
 // PDF로 저장할 때 기본 파일 이름이 "A1_종합보고서_2026-08"(기간이면 2026-01_2026-05)이 되도록 잠시 문서 제목을 바꿈
 let reportYm = '';
@@ -1277,6 +1279,19 @@ function chartImage(config, w = 760, h = 250) {
 // from~to 기간을 합산해 보고합니다. 한 달이면 from = to.
 // 비교 대상은 '바로 앞 같은 길이의 기간'(예: 1~5월 → 전년 8~12월, 8월 → 7월)이며,
 // 그 기간의 매출 파일이 한 달이라도 없으면 비교하지 않습니다(일부만 비교하면 숫자가 왜곡되므로).
+// v3.7.1: 무엇이 만들어질지 버튼 옆에 미리 표시 (보고 기간을 '비교할 두 달'로 오해한 사례 — 2025-11~2026-11을 골라 13개월 보고서가 나옴)
+function updateReportPreview() {
+  const box = byId('report-preview'); if (!box) return;
+  let f = byId('report-from-sel').value, t = byId('report-to-sel').value;
+  if (!f || !t) { box.textContent = ''; return; }
+  if (f > t) [f, t] = [t, f];
+  const ms = monthsBetween(f, t), n = ms.length, yoy = byId('report-basis-sel').value === 'yoy';
+  const cmp = yoy ? ms.map(yoyMonthOf) : (() => { const a = []; for (let i = 0, m = prevMonthOf(f); i < n; i++, m = prevMonthOf(m)) a.unshift(m); return a; })();
+  const lab = a => a.length === 1 ? a[0] : `${a[0]}~${a[a.length - 1]}`;
+  box.textContent = `→ ${n === 1 ? `${f} 한 달` : `${lab(ms)} ${n}개월 합산`} 보고서 · 비교 대상 ${lab(cmp)}`;
+  box.style.color = n > 12 ? '#b45309' : '#334155';
+  if (n > 12) box.textContent += ' (12개월 초과 — 의도한 기간인지 확인)';
+}
 function monthsBetween(from, to) {
   const out = []; let m = from;
   while (m <= to && out.length < 120) { out.push(m); const [y, mo] = m.split('-').map(Number); m = mo === 12 ? `${y+1}-01` : `${y}-${pad2(mo+1)}`; }
@@ -1570,7 +1585,7 @@ function syncReportToGm() {
   const f = byId('report-from-sel'), t = byId('report-to-sel');
   if (!f || !t || !GM.month || !GM.salesMonths.has(GM.month)) return;
   f.value = GM.month; t.value = GM.month;
-  monthPicker('report-from-sel'); monthPicker('report-to-sel');
+  monthPicker('report-from-sel'); monthPicker('report-to-sel'); updateReportPreview();
 }
 
 async function refreshAllData() {
